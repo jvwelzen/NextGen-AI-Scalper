@@ -23,7 +23,6 @@ build/
 dist/
 *.spec
 *.zip
-*.exe
 
 # Editor/OS noise
 .DS_Store
