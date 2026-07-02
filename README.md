@@ -11,6 +11,24 @@ alles via het dashboard aanpassen zonder handmatig in bestanden te werken.
 > Trading blijft risicovol. Test eerst op demo, gebruik kleine lotgroottes en
 > wijzig instellingen stap voor stap.
 
+## Screenshots
+
+### Market Scanner
+
+![NextGen market scanner](docs/images/dashboard-market.png)
+
+### Statistics
+
+![NextGen statistics panel](docs/images/statistics.png)
+
+### Symbol Manager
+
+![NextGen symbol manager](docs/images/symbol-manager.png)
+
+### Settings
+
+![NextGen settings panel](docs/images/settings-trading.png)
+
 ## Belangrijkste Onderdelen
 
 - **AI Chart strategy**: vaste strategie voor alle actieve symbolen.
