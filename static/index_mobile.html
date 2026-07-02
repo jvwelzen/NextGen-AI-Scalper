@@ -1,0 +1,451 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef7f3" />
+  <title>NextGen Mobile Dashboard v2.15.6</title>
+  <style>
+    :root {
+      --bg: #edf5f1;
+      --panel: #fbfdfc;
+      --line: #cddbd5;
+      --text: #172420;
+      --muted: #64766f;
+      --green: #009b68;
+      --cyan: #087ccf;
+      --red: #d83352;
+      --amber: #a86a00;
+      --shadow: 0 12px 28px rgba(20, 47, 39, .10);
+      --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: linear-gradient(180deg, #e7f4ef 0, var(--bg) 210px);
+      font-family: var(--sans);
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select { font: inherit; }
+    .app { min-height: 100vh; padding: max(12px, env(safe-area-inset-top)) 12px 88px; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0 12px;
+      background: linear-gradient(180deg, #e7f4ef 70%, rgba(231,244,239,0));
+    }
+    .brand { display: flex; align-items: center; min-width: 0; gap: 10px; }
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(160deg, #009b68, #087ccf);
+      font-weight: 900;
+      box-shadow: var(--shadow);
+    }
+    .brand-title { font-size: 19px; font-weight: 900; line-height: 1; }
+    .brand-sub { margin-top: 3px; color: var(--muted); font-size: 11px; font-family: var(--mono); }
+    .status {
+      flex: 0 0 auto;
+      border: 1px solid rgba(0,155,104,.28);
+      color: var(--green);
+      background: rgba(0,155,104,.08);
+      border-radius: 999px;
+      padding: 7px 9px;
+      font: 800 11px/1 var(--mono);
+      white-space: nowrap;
+    }
+    .status.off { color: var(--red); border-color: rgba(216,51,82,.28); background: rgba(216,51,82,.08); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .card {
+      background: rgba(251,253,252,.94);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+    .kpi { min-height: 86px; padding: 13px 13px 11px; }
+    .kpi-label { color: var(--muted); font: 800 10px/1 var(--mono); text-transform: uppercase; }
+    .kpi-value { margin-top: 10px; font-size: 23px; font-weight: 900; line-height: 1; overflow-wrap: anywhere; }
+    .kpi-note { margin-top: 7px; color: var(--muted); font-size: 11px; }
+    .pnl-pos { color: var(--green); }
+    .pnl-neg { color: var(--red); }
+    .pnl-zero { color: var(--muted); }
+    .risk-card { margin-top: 8px; padding: 12px; }
+    .risk-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .risk-title { font-weight: 900; font-size: 13px; }
+    .risk-value { font: 900 21px/1 var(--mono); color: var(--green); }
+    .risk-bar { margin-top: 10px; height: 8px; overflow: hidden; border-radius: 999px; background: #d8e7e0; }
+    .risk-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00a66f, #d69b00, #d83352); transition: width .2s ease; }
+    .tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+      background: rgba(239,247,243,.96);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+    .tab {
+      min-height: 48px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+    }
+    .tab span { font-size: 18px; line-height: 1; }
+    .tab.active { color: var(--cyan); background: #fff; border-color: var(--line); box-shadow: 0 8px 18px rgba(20,47,39,.08); }
+    .view { display: none; margin-top: 12px; }
+    .view.active { display: block; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 2px 9px; }
+    .section-title { font-size: 14px; font-weight: 900; }
+    .section-meta { color: var(--muted); font: 800 10px/1 var(--mono); text-transform: uppercase; }
+    .quick-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .link-btn, .action-btn {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .action-btn.primary { border-color: rgba(0,155,104,.30); color: var(--green); background: rgba(0,155,104,.08); }
+    .action-btn.danger { border-color: rgba(216,51,82,.28); color: var(--red); background: rgba(216,51,82,.06); }
+    .symbol-list, .trade-list, .stats-list { display: grid; gap: 8px; }
+    .symbol-row, .trade-row, .stat-row {
+      padding: 12px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .symbol-top, .trade-top, .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sym-name, .trade-symbol, .stat-name { font-weight: 950; letter-spacing: .02em; }
+    .score { font: 900 13px/1 var(--mono); color: var(--amber); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 7px;
+      color: var(--muted);
+      background: #f5faf7;
+      font: 800 10px/1 var(--mono);
+    }
+    .chip.green { color: var(--green); border-color: rgba(0,155,104,.25); background: rgba(0,155,104,.07); }
+    .chip.red { color: var(--red); border-color: rgba(216,51,82,.25); background: rgba(216,51,82,.06); }
+    .trade-meta { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .trade-actions { display: grid; grid-template-columns: 1fr; margin-top: 9px; }
+    .period {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 0 10px;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .empty {
+      padding: 22px 12px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: rgba(255,255,255,.45);
+    }
+    .toast {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 74px;
+      z-index: 30;
+      display: none;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      font-weight: 800;
+    }
+    @media (min-width: 700px) {
+      .app { max-width: 520px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">N</div>
+        <div>
+          <div class="brand-title">NEXTGEN</div>
+          <div class="brand-sub" id="uptime">--:--:--</div>
+        </div>
+      </div>
+      <div class="status off" id="mt5-status">MT5</div>
+    </header>
+
+    <section class="kpis">
+      <div class="card kpi"><div class="kpi-label">Balance</div><div class="kpi-value" id="balance">$0.00</div><div class="kpi-note">account</div></div>
+      <div class="card kpi"><div class="kpi-label">Equity</div><div class="kpi-value" id="equity">$0.00</div><div class="kpi-note" id="equity-note">live</div></div>
+      <div class="card kpi"><div class="kpi-label">Open P&L</div><div class="kpi-value pnl-zero" id="open-pnl">$0.00</div><div class="kpi-note" id="open-pos">0 positions</div></div>
+      <div class="card kpi"><div class="kpi-label">Today P&L</div><div class="kpi-value pnl-zero" id="today-pnl">$0.00</div><div class="kpi-note" id="signals">0 signals</div></div>
+    </section>
+
+    <section class="card risk-card">
+      <div class="risk-row"><div class="risk-title">Portfolio Risk</div><div class="risk-value" id="risk-value">0.00%</div></div>
+      <div class="risk-bar"><div class="risk-fill" id="risk-fill"></div></div>
+    </section>
+
+    <section id="view-overview" class="view active">
+      <div class="section-head"><div class="section-title">Overview</div><button class="action-btn primary" onclick="refreshAll()">Refresh</button></div>
+      <div class="quick-links">
+        <a class="link-btn" href="/classic?view=desktop">Classic</a>
+      </div>
+      <div class="section-head"><div class="section-title">Best Scanner Matches</div><div class="section-meta" id="overview-count">0 symbols</div></div>
+      <div class="symbol-list" id="overview-symbols"><div class="empty">Loading scanner...</div></div>
+    </section>
+
+    <section id="view-symbols" class="view">
+      <div class="section-head"><div class="section-title">Symbols</div><div class="section-meta" id="symbol-count">0</div></div>
+      <div class="symbol-list" id="symbol-list"><div class="empty">Loading symbols...</div></div>
+    </section>
+
+    <section id="view-trades" class="view">
+      <div class="section-head"><div class="section-title">Open Trades</div><button class="action-btn primary" onclick="loadTrades()">Refresh</button></div>
+      <div class="trade-list" id="open-trades"><div class="empty">Loading trades...</div></div>
+      <div class="section-head"><div class="section-title">Closed Today</div><div class="section-meta" id="closed-count">0</div></div>
+      <div class="trade-list" id="closed-trades"><div class="empty">Loading history...</div></div>
+    </section>
+
+    <section id="view-stats" class="view">
+      <div class="section-head">
+        <div class="section-title">Statistics</div>
+        <select class="period" id="stats-period" onchange="loadStatistics()">
+          <option value="7">7D</option>
+          <option value="30" selected>30D</option>
+          <option value="90">90D</option>
+          <option value="180">180D</option>
+          <option value="365">Year</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+      <div class="kpis">
+        <div class="card kpi"><div class="kpi-label">Net P&L</div><div class="kpi-value" id="stats-pnl">$0.00</div><div class="kpi-note" id="stats-trades">0 trades</div></div>
+        <div class="card kpi"><div class="kpi-label">Win Rate</div><div class="kpi-value" id="stats-winrate">0%</div><div class="kpi-note" id="stats-pf">PF 0.00</div></div>
+      </div>
+      <div class="section-head"><div class="section-title">Top Symbols</div><div class="section-meta">expectancy</div></div>
+      <div class="stats-list" id="stats-symbols"><div class="empty">Loading statistics...</div></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview" onclick="showTab('overview')"><span>Œ‚</span>Home</button>
+    <button class="tab" data-tab="symbols" onclick="showTab('symbols')"><span>‰‹</span>Symbols</button>
+    <button class="tab" data-tab="trades" onclick="showTab('trades')"><span>†•</span>Trades</button>
+    <button class="tab" data-tab="stats" onclick="showTab('stats')"><span>–¥</span>Stats</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let dashboardData = { symbols: {} };
+    let activeTab = 'overview';
+    let dataTimer = null;
+
+    function money(value) {
+      const number = Number(value || 0);
+      const sign = number < 0 ? '-' : '';
+      return sign + '$' + Math.abs(number).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function cls(value) { return value > 0 ? 'pnl-pos' : value < 0 ? 'pnl-neg' : 'pnl-zero'; }
+    function safe(text) {
+      return String(text ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function jsString(text) {
+      return String(text ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+    }
+    function toast(message) {
+      const el = $('toast');
+      el.textContent = message;
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+    function showTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+      document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + tab));
+      if (tab === 'trades') loadTrades();
+      if (tab === 'stats') loadStatistics();
+    }
+    function setText(id, value) {
+      const el = $(id);
+      if (el) el.textContent = value;
+    }
+    function setPnl(id, value) {
+      const el = $(id);
+      if (!el) return;
+      const number = Number(value || 0);
+      el.textContent = money(number);
+      el.className = 'kpi-value ' + cls(number);
+    }
+    async function loadData() {
+      const response = await fetch('/api/data?mobile=' + Date.now(), { cache: 'no-store' });
+      dashboardData = await response.json();
+      renderHeader(dashboardData);
+      renderSymbols(dashboardData.symbols || {});
+    }
+    function renderHeader(data) {
+      setText('uptime', data.uptime || '--:--:--');
+      const mt5 = $('mt5-status');
+      mt5.textContent = data.mt5_connected ? 'MT5 CONNECTED' : 'MT5 OFFLINE';
+      mt5.classList.toggle('off', !data.mt5_connected);
+      setText('balance', money(data.balance));
+      setText('equity', money(data.equity));
+      setText('equity-note', Number(data.equity || 0) >= Number(data.balance || 0) ? 'above balance' : 'below balance');
+      setPnl('open-pnl', data.open_pnl);
+      setText('open-pos', (data.open_positions || 0) + ' positions');
+      setPnl('today-pnl', data.daily_pnl);
+      setText('signals', (data.signals_fired || 0) + ' signals');
+      const risk = Number(data.portfolio_risk || 0);
+      setText('risk-value', risk.toFixed(2) + '%');
+      $('risk-fill').style.width = Math.min(100, risk * 8).toFixed(1) + '%';
+    }
+    function sortedSymbols(symbols) {
+      return Object.entries(symbols).sort((a, b) => Number(b[1].score || 0) - Number(a[1].score || 0));
+    }
+    function symbolCard(sym, data) {
+      const pnl = Number(data.pnl || 0);
+      const score = Number(data.score || 0);
+      const pos = Number(data.positions || 0);
+      return `<article class="symbol-row">
+        <div class="symbol-top">
+          <div class="sym-name">${safe(sym)}</div>
+          <div class="score">${score.toFixed(2)}</div>
+        </div>
+        <div class="chips">
+          <span class="chip">${safe(data.regime || 'NORM')} ${safe(data.regime_type || 'RANGE')}</span>
+          <span class="chip">spread ${data.spread != null ? Number(data.spread).toFixed(1) : '-'}</span>
+          <span class="chip ${pnl >= 0 ? 'green' : 'red'}">${money(pnl)}</span>
+          <span class="chip">${pos}/${data.max_pos || 1} pos</span>
+          ${data.active_strategy ? `<span class="chip green">${safe(data.active_strategy)}</span>` : ''}
+        </div>
+      </article>`;
+    }
+    function renderSymbols(symbols) {
+      const entries = sortedSymbols(symbols);
+      setText('symbol-count', entries.length);
+      setText('overview-count', entries.length + ' symbols');
+      $('overview-symbols').innerHTML = entries.slice(0, 5).map(([sym, data]) => symbolCard(sym, data)).join('') || '<div class="empty">No symbols yet</div>';
+      $('symbol-list').innerHTML = entries.map(([sym, data]) => symbolCard(sym, data)).join('') || '<div class="empty">No symbols yet</div>';
+    }
+    async function loadTrades() {
+      const response = await fetch('/api/trades_panel?mobile=' + Date.now(), { cache: 'no-store' });
+      const data = await response.json();
+      renderOpenTrades(data.open || []);
+      renderClosedTrades(data.closed || []);
+    }
+    function renderOpenTrades(rows) {
+      $('open-trades').innerHTML = rows.map(row => {
+        const pnl = Number(row.pnl || 0);
+        return `<article class="trade-row">
+          <div class="trade-top"><div class="trade-symbol">${safe(row.symbol)} ${safe(row.dir)}</div><div class="${cls(pnl)}">${money(pnl)}</div></div>
+          <div class="trade-meta">#${safe(row.ticket)} Â· ${safe(row.lot)} lot Â· ${safe(row.duration)}</div>
+          <div class="trade-actions"><button class="action-btn danger" onclick="closePosition(${Number(row.ticket)}, '${jsString(row.symbol)}')">Close position</button></div>
+        </article>`;
+      }).join('') || '<div class="empty">No open positions</div>';
+    }
+    function renderClosedTrades(rows) {
+      setText('closed-count', rows.length);
+      $('closed-trades').innerHTML = rows.slice(0, 12).map(row => {
+        const pnl = Number(row.pnl || 0);
+        return `<article class="trade-row">
+          <div class="trade-top"><div class="trade-symbol">${safe(row.symbol)} ${safe(row.dir)}</div><div class="${cls(pnl)}">${money(pnl)}</div></div>
+          <div class="trade-meta">${safe(row.close_time || '')} Â· ${safe(row.duration || '')}</div>
+        </article>`;
+      }).join('') || '<div class="empty">No closed trades today</div>';
+    }
+    async function closePosition(ticket, symbol) {
+      if (!confirm('Close ' + symbol + ' #' + ticket + '?')) return;
+      const response = await fetch('/api/close_position/' + encodeURIComponent(ticket), { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        toast(result.error || 'Could not close position');
+        return;
+      }
+      toast(symbol + ' closed');
+      await Promise.all([loadData(), loadTrades()]);
+    }
+    async function loadStatistics() {
+      const days = $('stats-period').value;
+      const response = await fetch('/api/statistics?days=' + encodeURIComponent(days) + '&mobile=' + Date.now(), { cache: 'no-store' });
+      const data = await response.json();
+      if (!data.ok) {
+        $('stats-symbols').innerHTML = '<div class="empty">Statistics unavailable</div>';
+        return;
+      }
+      const summary = data.summary || {};
+      setPnl('stats-pnl', summary.pnl);
+      setText('stats-trades', (summary.trades || 0) + ' trades');
+      setText('stats-winrate', Number(summary.win_rate || 0).toFixed(1) + '%');
+      setText('stats-pf', 'PF ' + (Number(summary.profit_factor || 0) >= 999 ? 'inf' : Number(summary.profit_factor || 0).toFixed(2)));
+      const rows = ((data.breakdowns || {}).symbols || []).slice(0, 12);
+      $('stats-symbols').innerHTML = rows.map(row => `<article class="stat-row">
+        <div class="stat-top"><div class="stat-name">${safe(row.name)}</div><div class="${cls(row.pnl)}">${money(row.pnl)}</div></div>
+        <div class="chips">
+          <span class="chip">${row.trades || 0} trades</span>
+          <span class="chip">${Number(row.win_rate || 0).toFixed(1)}% win</span>
+          <span class="chip">PF ${Number(row.profit_factor || 0) >= 999 ? 'inf' : Number(row.profit_factor || 0).toFixed(2)}</span>
+          <span class="chip ${Number(row.expectancy || 0) >= 0 ? 'green' : 'red'}">${money(row.expectancy)} exp</span>
+        </div>
+      </article>`).join('') || '<div class="empty">No closed trades in this period</div>';
+    }
+    async function refreshAll() {
+      try {
+        await loadData();
+        if (activeTab === 'trades') await loadTrades();
+        if (activeTab === 'stats') await loadStatistics();
+      } catch (error) {
+        toast('Refresh failed');
+      }
+    }
+    refreshAll();
+    dataTimer = setInterval(refreshAll, 5000);
+  </script>
+</body>
+</html>
+
+
+
+

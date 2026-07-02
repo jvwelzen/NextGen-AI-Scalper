@@ -1,0 +1,32 @@
+# Local secrets and account configuration
+.env
+.env.*
+!.env.example
+
+# Runtime data, journals and logs
+data/
+*.log
+bot.log
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Build and packaged artifacts
+build/
+dist/
+*.spec
+*.zip
+*.exe
+
+# Editor/OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
