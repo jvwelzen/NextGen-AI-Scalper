@@ -40,6 +40,7 @@ from trade_excursion import record_event
 # File that persists partial-TP ticket IDs across restarts.
 # Stored next to the bot so no path config is needed.
 _PARTIAL_TP_STATE_FILE = "data/partial_tp_done.json"
+_COOLDOWN_FILE = "data/cooldown_locks.json"
 
 
 def _load_partial_tp_state() -> dict:
@@ -66,6 +67,37 @@ def _save_partial_tp_state(state: dict):
         os.replace(tmp, _PARTIAL_TP_STATE_FILE)
     except Exception as e:
         log(f"[PartialTP] WARNING â€” could not save state file: {e}")
+
+
+def _set_entry_cooldown(symbol: str, config: dict):
+    """Start an entry cooldown for a symbol after its AI basket is complete."""
+    try:
+        symbol = str(symbol or "").strip()
+        cooldown_secs = int(config.get("ENTRY_COOLDOWN_SECS", 300) or 0)
+        if not symbol or cooldown_secs <= 0:
+            return
+
+        now = time.time()
+        locks = {}
+        try:
+            with open(_COOLDOWN_FILE, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+                if isinstance(raw, dict):
+                    locks.update(raw)
+        except (FileNotFoundError, ValueError):
+            pass
+
+        existing = float(locks.get(symbol, 0.0) or 0.0)
+        locks[symbol] = max(existing, now)
+
+        os.makedirs("data", exist_ok=True)
+        tmp = _COOLDOWN_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(locks, f)
+        os.replace(tmp, _COOLDOWN_FILE)
+        log(f"[AI Basket] {symbol} basket complete cooldown {cooldown_secs}s")
+    except Exception as e:
+        log(f"[AI Basket] cooldown write failed for {symbol}: {e}")
 
 
 class TrailEngine:
@@ -367,9 +399,11 @@ class TrailEngine:
                     changed = self._log_ai_level_closed(basket, level, ticket) or changed
 
             if tp1_pos is None and not runners:
+                symbol = basket.get("symbol")
+                _set_entry_cooldown(symbol, self.config)
                 del baskets[basket_id]
                 changed = True
-                log(f"[AI Basket] {basket.get('symbol')} basket complete, state cleared")
+                log(f"[AI Basket] {symbol} basket complete, state cleared")
                 continue
 
             if not basket.get("tp1_hit") and tp1_pos is None and runners:
