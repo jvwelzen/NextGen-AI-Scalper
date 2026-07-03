@@ -3738,12 +3738,11 @@ function _populateHistDaySel(trades, filter) {
   const sel = $('hist-day-sel');
   if (!sel) return;
   const cutoff = _periodCutoff(filter);
-  // Collect unique bot trading days within the period. This must match the
-  // 7-Day P&L card, which uses the configured reset time instead of UTC date.
+  // Collect unique close-days within the period
   const days = [...new Set(
     trades
       .filter(t => !cutoff || (t.time_close && t.time_close >= cutoff))
-      .map(t => t.trading_day || (t.time_close ? new Date(t.time_close * 1000).toISOString().slice(0, 10) : null))
+      .map(t => t.time_close ? new Date(t.time_close * 1000).toISOString().slice(0, 10) : null)
       .filter(Boolean)
   )].sort().reverse();  // newest first
   const prev = sel.value;
@@ -3757,8 +3756,8 @@ function renderHistoryTrades(all, filter, symFilter, dayFilter) {
   let trades = all;
   if (cutoff)    trades = trades.filter(t => t.time_close && t.time_close >= cutoff);
   if (symFilter) trades = trades.filter(t => t.symbol === symFilter);
-  if (dayFilter) trades = trades.filter(t =>
-    (t.trading_day || (t.time_close ? new Date(t.time_close * 1000).toISOString().slice(0, 10) : null)) === dayFilter);
+  if (dayFilter) trades = trades.filter(t => t.time_close &&
+    new Date(t.time_close * 1000).toISOString().slice(0, 10) === dayFilter);
   $('hist-count-label').textContent = trades.length + ' trades';
   const tbody = $('hist-tbody');
   if (!trades.length) {

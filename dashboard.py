@@ -1606,7 +1606,6 @@ def register_routes(app):
                     "price_close": round(close_deal.price, 6),
                     "time":        entry_deal.time if entry_deal else close_deal.time,
                     "time_close":  close_deal.time,
-                    "trading_day": trading_day_label_for_timestamp(close_deal.time, CONFIG),
                     "profit":      pnl,
                     "comment":     (entry_deal or close_deal).comment or "",
                 })
